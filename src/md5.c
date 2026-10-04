@@ -12,7 +12,33 @@
 
 #ifdef HAVE_MD5DATA
 #elif defined(HAVE_OPENSSL) || (defined(HAVE_SASL_MD5_H) && defined(USE_SASL_MD5)) || (!defined(HAVE_OPENSSL) && defined(HAVE_SOLARIS_MD5))
-#if defined(USE_SASL_MD5)
+
+#if defined(HAVE_OPENSSL)
+#include <openssl/evp.h>
+
+unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md)
+{
+  EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+  const EVP_MD *md_type = EVP_md5();
+  unsigned int out_len = 0;
+
+  if (ctx && md_type) {
+    if (EVP_DigestInit_ex(ctx, md_type, NULL) == 1 &&
+        EVP_DigestUpdate(ctx, d, n) == 1 &&
+        EVP_DigestFinal_ex(ctx, md, &out_len) == 1) {
+        /* Success */
+    }
+  }
+
+  if (ctx) {
+    EVP_MD_CTX_free(ctx);
+  }
+
+  return md;
+}
+
+#elif defined(USE_SASL_MD5)
+
 /**
  * Get the MD5 hash of a string.
  *
@@ -26,8 +52,7 @@
  * @return unsigned char *
  *   The output buffer location.
  */
-static unsigned char *MD5(const unsigned char *d, unsigned int n,
-    unsigned char *md)
+unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md)
 {
   MD5_CTX ctx;
 

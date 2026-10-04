@@ -1,4 +1,5 @@
 #include <openssl/sha.h>
+#include <openssl/evp.h>
 #include "logging.h"
 #include "password.h"
 #include "context.h"
@@ -128,7 +129,8 @@ static unsigned char * _password_base64_encode(unsigned char *input, int count, 
 static unsigned char *d7_hash(int use_md5, unsigned char *string1, int len1, unsigned char *string2, int len2)
 {
   int len = len1 + len2;
-  unsigned char *combined = xcalloc(len, sizeof(char)), *output = xcalloc(129, sizeof(char));
+  size_t output_len = 128;
+  unsigned char *combined = xcalloc(len, sizeof(char)), *output = xcalloc(output_len + 1, sizeof(char));
 
   if (!combined) {
     pam_mysql_syslog(LOG_AUTHPRIV | LOG_ERR, "hash: Failed to allocate memory for combined value.");
@@ -139,7 +141,7 @@ static unsigned char *d7_hash(int use_md5, unsigned char *string1, int len1, uns
   memcpy(combined + len1, string2, len2);
 
   if (use_md5)
-    MD5(combined, (unsigned long)len, output);
+    EVP_Q_digest(NULL, "MD5", NULL, combined, (unsigned long)len, output, &output_len);
   else
     SHA512(combined, (unsigned long)len, output);
 
