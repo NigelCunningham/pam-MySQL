@@ -154,6 +154,8 @@ int main(int argc, char **argv) {
 
   fprintf(stdout, "Running config file parser test with config file %s and looking for %s to be set to %s'\n", argv[1], argv[2], argv[3]);
 
+  char *arg_copy = xstrdup(argv[1]);
+
   pam_mysql_ctx_t ctx = {
     NULL,
     NULL,
@@ -186,7 +188,7 @@ int main(int argc, char **argv) {
     NULL, /* loghostcolumn */
     NULL, /* logrhostcolumn */
     NULL, /* logtimecolumn */
-    xstrdup(argv[1]), /* config_file */
+    arg_copy, /* config_file */
     NULL, /* my_host_info */
     NULL, /* ssl_mode */
     NULL, /* ssl_cert */
@@ -220,6 +222,7 @@ int main(int argc, char **argv) {
   if (assert_expected_syslog_messages(prefix, expected, 1)) {
     dump_syslog_messages();
   }
+  pam_mysql_destroy_ctx(&ctx);
 
   return result;
 }
