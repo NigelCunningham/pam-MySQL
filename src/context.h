@@ -65,4 +65,5 @@ extern pam_mysql_err_t pam_mysql_retrieve_ctx(pam_mysql_ctx_t **pretval, pam_han
 
 extern pam_mysql_err_t pam_mysql_parse_args(pam_mysql_ctx_t *, int argc, const char **argv);
 
+extern void pam_mysql_destroy_ctx(pam_mysql_ctx_t *ctx);
 #endif

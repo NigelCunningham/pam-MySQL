@@ -417,3 +417,4 @@ test('ssha auth', test_authenticate, args: ['ssha'])
 test('sha512 auth', test_authenticate, args: ['sha512'])
 test('sha256 auth', test_authenticate, args: ['sha256'])
 test('blowfish auth', test_authenticate, args: ['blowfish'])
+

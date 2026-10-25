@@ -1,5 +1,6 @@
 #include "password.h"
 #include "alloc.h"
+#include <stdio.h>
 
 extern pam_mysql_err_t pam_mysql_encrypt_password_noop(pam_mysql_ctx_t *ctx, const char *unencrypted, char *encrypted);
 extern pam_mysql_err_t pam_mysql_encrypt_password_crypt(pam_mysql_ctx_t *ctx, const char *unencrypted, char *encrypted);
@@ -54,6 +55,11 @@ test_password_data_t test_password_data[] = {
   { 10, "$2y$10$onYkUEKoKBcWnrgFqjq5.eTPF1oRE.WZ9bG6u9MqgUVDeukGzyqIy" },
 };
 
+test_password_data_t test_long_password_data[] = {
+    { 0, "thisisaverylongtestpassword" },
+    { 2, "2a99a5b019f673d0" },
+};
+
 /**
  * Since we can have multiple tests passwords for each plugin (different salts
  * / algorithms), we can't include them in the initialisation above. In lieu
@@ -62,9 +68,10 @@ test_password_data_t test_password_data[] = {
  */
 char **pam_mysql_password_plugin_test_passwords(int pluginid) {
   int count = 0;
-  long unsigned int i;
+  int i;
+  int num_items = sizeof(test_password_data) / sizeof(test_password_data_t);
 
-  for (i = 0; i < sizeof(test_password_data); i++) {
+  for (i = 0; i < num_items; i++) {
     if (test_password_data[i].pluginid == pluginid) {
       count++;
     }
@@ -72,7 +79,7 @@ char **pam_mysql_password_plugin_test_passwords(int pluginid) {
 
   char **buf = (char **) xcalloc(count + 1, sizeof(char *));
   count = 0;
-  for (i = 0; i < sizeof(test_password_data); i++) {
+  for (i = 0; i < num_items; i++) {
     if (test_password_data[i].pluginid == pluginid) {
       buf[count] = test_password_data[i].encrypted;
       count++;

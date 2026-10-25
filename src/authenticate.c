@@ -107,7 +107,7 @@ pam_mysql_err_t pam_mysql_check_passwd(pam_mysql_ctx_t *ctx,
       pam_mysql_password_encryption_t *plugin = &pam_mysql_password_plugins[ctx->crypt_type];
       enc_size = plugin->encryption_size ? plugin->encryption_size :
 	(row0len > passwdlen) ? row0len : passwdlen;
-      encrypted_passwd = xcalloc(enc_size, sizeof(char));
+      encrypted_passwd = xcalloc(enc_size + 1, sizeof(char));
       if (!encrypted_passwd) {
         pam_mysql_syslog(LOG_AUTHPRIV | LOG_CRIT, "allocation failure at " __FILE__ ":%d", __LINE__);
         return PAM_MYSQL_ERR_ALLOC;

@@ -79,7 +79,7 @@ pam_mysql_err_t pam_mysql_encrypt_password_joomla15(pam_mysql_ctx_t *ctx, const 
         return PAM_MYSQL_ERR_ALLOC;
       }
 
-      unsigned int inputLen = strlen(unencrypted) + ln - saltStart;
+      unsigned int inputLen = strlen(unencrypted) + ln - saltStart + 1;
       char *input = xcalloc(inputLen, sizeof(char));
 
       if (!input) {

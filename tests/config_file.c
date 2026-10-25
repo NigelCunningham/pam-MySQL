@@ -206,6 +206,10 @@ int main(int argc, char **argv) {
       if (result) {
         fprintf(stdout, "Expected %s but got %s.\n", argv[3], pretval);
       }
+      if (to_release) {
+        xfree((void *)pretval);
+        pretval = NULL;
+      }
     }
     else {
       fprintf(stdout, "No option named %s was found.\n", argv[2]);

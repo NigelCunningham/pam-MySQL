@@ -79,6 +79,7 @@ int pam_mysql_test_check_password(int method, char *actual, char *check) {
   int flags = 0, argc = 0, result;
   const char *argv[] = {}, *prefix = "";
   char **converse_result = NULL;
+  MYSQL *mysql;
 
   pam_mysql_ctx_t ctx = {
     NULL,
@@ -125,7 +126,7 @@ int pam_mysql_test_check_password(int method, char *actual, char *check) {
   pam_mysql_set_mock_context(&ctx);
 
   // Needed for the mySQL escape string calls.
-  mysql_init(NULL);
+  mysql = mysql_init(NULL);
 
   // The equivalent of asking the user for their password.
   converse_result = xcalloc(1, sizeof(char *));
@@ -154,6 +155,8 @@ int pam_mysql_test_check_password(int method, char *actual, char *check) {
   if (assert_expected_syslog_messages(prefix, expected, 0)) {
     dump_syslog_messages();
   }
+
+  mysql_close(mysql);
   return result;
 }
 

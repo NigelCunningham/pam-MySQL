@@ -10,7 +10,7 @@
  * @param pam_mysql_ctx_t *ctx
  *   A pointer to the context data structure.
  */
-static void pam_mysql_destroy_ctx(pam_mysql_ctx_t *ctx)
+void pam_mysql_destroy_ctx(pam_mysql_ctx_t *ctx)
 {
   if (ctx->verbose) {
     pam_mysql_syslog(LOG_AUTHPRIV | LOG_ERR, "pam_mysql_destroy_ctx() called.");

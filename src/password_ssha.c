@@ -145,6 +145,7 @@ static char *pam_mysql_ssha_data(const char *d, size_t sz, char *salt, size_t sa
   Base64Encode(b64_hash_data, 20 + salt_length, &base64EncodeOutput);
 
   memcpy(md, base64EncodeOutput, strlen(base64EncodeOutput) + 1);
+  xfree(base64EncodeOutput);
 
   return md;
 }
@@ -162,6 +163,7 @@ pam_mysql_err_t pam_mysql_encrypt_password_ssha(pam_mysql_ctx_t *ctx, const char
   memcpy(salt, &(hash[20]), salt_length);
 
   pam_mysql_ssha_data(unencrypted, strlen(unencrypted), salt, salt_length, encrypted);
+  xfree(hash);
 
   return PAM_MYSQL_ERR_SUCCESS;
 }

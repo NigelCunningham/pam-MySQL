@@ -115,8 +115,14 @@ static pam_mysql_err_t pam_mysql_numeric_opt_getter(void *val, const char **pret
 {
   char buf[20];
   snprintf(buf, sizeof(buf), "%d", *(int *)val);
-  *pretval = buf;
-  *to_release = 0;
+
+  *pretval = xstrdup(buf);
+  if (*pretval == NULL) {
+    pam_mysql_syslog(LOG_AUTHPRIV | LOG_CRIT, "allocation failure at " __FILE__ ":%d", __LINE__);
+    return PAM_MYSQL_ERR_ALLOC;
+  }
+
+  *to_release = 1;
 
   return PAM_MYSQL_ERR_SUCCESS;
 }
@@ -1265,4 +1271,3 @@ pam_mysql_err_t pam_mysql_read_config_file(pam_mysql_ctx_t *ctx,
 
   return err;
 }
-
