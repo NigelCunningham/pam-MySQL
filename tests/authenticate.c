@@ -70,13 +70,15 @@ int pam_mysql_query_stat_check_result(char *prefix, int result, int expected_res
  *   The 'stored' encrypted password.
  * @param char *check
  *   The plain text password to check.
+ * @param int flags
+ *   Control flags.
  *
  * @return int
  *   Whether the test passes.
  */
-int pam_mysql_test_check_password(int method, char *actual, char *check) {
+int pam_mysql_test_check_password(int method, char *actual, char *check, int flags) {
   pam_handle_t pamh;
-  int flags = 0, argc = 0, result;
+  int argc = 0, result;
   const char *argv[] = {}, *prefix = "";
   char **converse_result = NULL;
   MYSQL *mysql;
@@ -192,8 +194,8 @@ int main(int argc, char **argv) {
       int pwd = 0;
       int failed_any = 0;
       while (passwords[pwd]) {
-	int succeed = pam_mysql_test_check_password(plugin->index, passwords[pwd], "this is a passwd");
-	int fail = pam_mysql_test_check_password(plugin->index, passwords[pwd], "wrong");
+	int succeed = pam_mysql_test_check_password(plugin->index, passwords[pwd], "this is a passwd", 0);
+	int fail = pam_mysql_test_check_password(plugin->index, passwords[pwd], "wrong", 0);
 	if (succeed || !fail) {
 	  fprintf(stderr, "Test for password '%s' fails: Password %s%s%s.\n", passwords[pwd],
 			  succeed ? "fails when should be accepted": "",
@@ -208,6 +210,29 @@ int main(int argc, char **argv) {
       // A successful password check returns 0. Anything else is a failure.
       // We return an error is we don't pass the expected success (succeed != 0) or we don't fail when we should (!fail).
       return failed_any;
+    }
+  }
+
+  if (!strcmp(argv[1], "null_tok")) {
+    pam_mysql_password_encryption_t *plugin = &pam_mysql_password_plugins[0];
+    char **passwords = pam_mysql_password_plugin_test_passwords(0);
+    // Check the NULL_TOK flag works as expected.
+    int succeed = pam_mysql_test_check_password(plugin->index, NULL, "", 0);
+    int fail = pam_mysql_test_check_password(plugin->index, NULL, "", PAM_DISALLOW_NULL_AUTHTOK);
+    int fail2 = pam_mysql_test_check_password(plugin->index, NULL, "Test", 0);
+    xfree(passwords);
+
+    if (succeed || !fail || !fail2) {
+      fprintf(stderr, "Null token flag test fails: Password %s%s%s%s%s.\n",
+          succeed ? "fails when should be accepted": "",
+          (succeed && !fail) ? " and ": "",
+          fail ? "" : "first failure case succeeds when should be rejected",
+          ((succeed || !fail) && !fail2) ? " and ": "",
+          fail2 ? "" : "second failure case succeeds when should be rejected");
+      return 1;
+    }
+    else {
+      return 0;
     }
   }
 

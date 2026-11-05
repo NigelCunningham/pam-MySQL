@@ -420,3 +420,4 @@ test('sha512 auth', test_authenticate, args: ['sha512'])
 test('sha256 auth', test_authenticate, args: ['sha256'])
 test('blowfish auth', test_authenticate, args: ['blowfish'])
 
+test('NULL token flag', test_authenticate, args: ['null_tok'])
