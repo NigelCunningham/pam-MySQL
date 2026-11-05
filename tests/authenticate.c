@@ -195,7 +195,10 @@ int main(int argc, char **argv) {
 	int succeed = pam_mysql_test_check_password(plugin->index, passwords[pwd], "this is a passwd");
 	int fail = pam_mysql_test_check_password(plugin->index, passwords[pwd], "wrong");
 	if (succeed || !fail) {
-	  fprintf(stderr, "Test for password '%s' fails.\n", passwords[pwd]);
+	  fprintf(stderr, "Test for password '%s' fails: Password %s%s%s.\n", passwords[pwd],
+			  succeed ? "fails when should be accepted": "",
+			  (succeed && !fail) ? " and ": "",
+			  fail ? "" : "succeeds when should be rejected");
 	  failed_any++;
 	}
 	pwd++;
