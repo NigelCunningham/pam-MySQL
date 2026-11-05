@@ -72,7 +72,7 @@ int pam_mysql_query_stat_check_result(char *prefix, int result, int expected_res
  * @return int
  *   Whether the test passes.
  */
-int pam_mysql_test_check_password(int method, char *config_file) {
+int pam_mysql_test_read_config_file(int method, char *config_file) {
   int result;
   const char *prefix = "";
 
