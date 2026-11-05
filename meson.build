@@ -59,6 +59,7 @@ _search = join_paths(meson.current_source_dir(), 'lib')
 
 foreach dep: [
     ['openssl', '>= 1.0.0', 'HAVE_OPENSSL'],
+    ['openssl', '>= 3.0.0', 'HAVE_OPENSSL_3'],
   ]
   result = dependency(dep[0], version: dep[1], required: false)
   deps += result
