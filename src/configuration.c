@@ -329,6 +329,7 @@ static pam_mysql_option_t options[] = {
   PAM_MYSQL_DEF_OPTION(use_323_passwd, &pam_mysql_boolean_opt_accr),
   PAM_MYSQL_DEF_OPTION(use_first_pass, &pam_mysql_boolean_opt_accr),
   PAM_MYSQL_DEF_OPTION(try_first_pass, &pam_mysql_boolean_opt_accr),
+  PAM_MYSQL_DEF_OPTION(nullok, &pam_mysql_boolean_opt_accr),
   PAM_MYSQL_DEF_OPTION(disconnect_every_op, &pam_mysql_boolean_opt_accr),
   PAM_MYSQL_DEF_OPTION2(debug, verbose, &pam_mysql_boolean_opt_accr),
   PAM_MYSQL_DEF_OPTION(ssl_mode, &pam_mysql_string_opt_accr),

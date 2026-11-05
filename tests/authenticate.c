@@ -72,11 +72,13 @@ int pam_mysql_query_stat_check_result(char *prefix, int result, int expected_res
  *   The plain text password to check.
  * @param int flags
  *   Control flags.
+ * @param int nullok
+ *   The nullok flag value.
  *
  * @return int
  *   Whether the test passes.
  */
-int pam_mysql_test_check_password(int method, char *actual, char *check, int flags) {
+int pam_mysql_test_check_password(int method, char *actual, char *check, int flags, int nullok) {
   pam_handle_t pamh;
   int argc = 0, result;
   const char *argv[] = {}, *prefix = "";
@@ -107,6 +109,7 @@ int pam_mysql_test_check_password(int method, char *actual, char *check, int fla
     0, /* verbose */
     0, /* use_first_pass */
     0, /* try_first_pass */
+    nullok, /* nullok */
     0, /* disconnect_every_op */
     NULL, /* logtable */
     NULL, /* logmsgcolumn */
@@ -194,8 +197,8 @@ int main(int argc, char **argv) {
       int pwd = 0;
       int failed_any = 0;
       while (passwords[pwd]) {
-	int succeed = pam_mysql_test_check_password(plugin->index, passwords[pwd], "this is a passwd", 0);
-	int fail = pam_mysql_test_check_password(plugin->index, passwords[pwd], "wrong", 0);
+	int succeed = pam_mysql_test_check_password(plugin->index, passwords[pwd], "this is a passwd", 0, 0);
+	int fail = pam_mysql_test_check_password(plugin->index, passwords[pwd], "wrong", 0, 0);
 	if (succeed || !fail) {
 	  fprintf(stderr, "Test for password '%s' fails: Password %s%s%s.\n", passwords[pwd],
 			  succeed ? "fails when should be accepted": "",
@@ -216,19 +219,22 @@ int main(int argc, char **argv) {
   if (!strcmp(argv[1], "null_tok")) {
     pam_mysql_password_encryption_t *plugin = &pam_mysql_password_plugins[0];
     char **passwords = pam_mysql_password_plugin_test_passwords(0);
-    // Check the NULL_TOK flag works as expected.
-    int succeed = pam_mysql_test_check_password(plugin->index, NULL, "", 0);
-    int fail = pam_mysql_test_check_password(plugin->index, NULL, "", PAM_DISALLOW_NULL_AUTHTOK);
-    int fail2 = pam_mysql_test_check_password(plugin->index, NULL, "Test", 0);
+    // Check the NULL_TOK and NULL_OK flags work as expected.
+    int succeed = pam_mysql_test_check_password(plugin->index, NULL, "", 0, 1);
+    int fail = pam_mysql_test_check_password(plugin->index, NULL, "", PAM_DISALLOW_NULL_AUTHTOK, 0);
+    int fail2 = pam_mysql_test_check_password(plugin->index, NULL, "Test", 0, 0);
+    int fail3 = pam_mysql_test_check_password(plugin->index, NULL, "", 0, 0);
     xfree(passwords);
 
-    if (succeed || !fail || !fail2) {
-      fprintf(stderr, "Null token flag test fails: Password %s%s%s%s%s.\n",
+    if (succeed || !fail || !fail2 || !fail3) {
+      fprintf(stderr, "Null token flag test fails: Password %s%s%s%s%s%s%s.\n",
           succeed ? "fails when should be accepted": "",
           (succeed && !fail) ? " and ": "",
           fail ? "" : "first failure case succeeds when should be rejected",
           ((succeed || !fail) && !fail2) ? " and ": "",
-          fail2 ? "" : "second failure case succeeds when should be rejected");
+          fail2 ? "" : "second failure case succeeds when should be rejected",
+          ((succeed || !fail || !fail2) && !fail3) ? " and ": "",
+          fail3 ? "" : "third failure case succeeds when should be rejected");
       return 1;
     }
     else {

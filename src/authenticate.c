@@ -127,7 +127,7 @@ pam_mysql_err_t pam_mysql_check_passwd(pam_mysql_ctx_t *ctx,
     if (ctx->verbose) {
       pam_mysql_syslog(LOG_AUTHPRIV | LOG_DEBUG,"Null or empty database password. Using NULL INHIBITED value (%d).\n", null_inhibited);
     }
-    vresult = null_inhibited || (!null_inhibited && passwdlen);
+    vresult = !ctx->nullok || null_inhibited;
   }
 
   if (vresult == 0) {

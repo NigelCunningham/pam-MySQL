@@ -100,6 +100,7 @@ int pam_mysql_test_read_config_file(int method, char *config_file) {
     0, /* verbose */
     0, /* use_first_pass */
     0, /* try_first_pass */
+    0, /* nullok */
     0, /* disconnect_every_op */
     NULL, /* logtable */
     NULL, /* logmsgcolumn */
@@ -180,6 +181,7 @@ int main(int argc, char **argv) {
     0, /* verbose */
     0, /* use_first_pass */
     0, /* try_first_pass */
+    0, /* nullok */
     0, /* disconnect_every_op */
     NULL, /* logtable */
     NULL, /* logmsgcolumn */

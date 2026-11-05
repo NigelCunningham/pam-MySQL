@@ -167,6 +167,7 @@ static pam_mysql_err_t pam_mysql_init_ctx(pam_mysql_ctx_t *ctx)
   ctx->verbose = 0;
   ctx->use_first_pass = 0;
   ctx->try_first_pass = 1;
+  ctx->nullok = 0;
   ctx->disconnect_every_op = 0;
   ctx->logtable = NULL;
   ctx->logmsgcolumn = NULL;

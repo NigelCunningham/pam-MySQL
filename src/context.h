@@ -26,6 +26,7 @@ typedef struct _pam_mysql_ctx_t {
   int verbose;
   int use_first_pass;
   int try_first_pass;
+  int nullok;
   int disconnect_every_op;
   char *logtable;
   char *logmsgcolumn;
