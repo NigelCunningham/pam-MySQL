@@ -100,9 +100,9 @@ pam_mysql_err_t pam_mysql_check_passwd(pam_mysql_ctx_t *ctx,
   vresult = -1;
 
   unsigned int row0len = row[0] ? strlen(row[0]) : 0;
+  unsigned int passwdlen = passwd ? strlen(passwd) : 0;
 
   if (row[0] && row0len) {
-    unsigned int passwdlen = passwd ? strlen(passwd) : 0;
     if (passwd && passwdlen) {
       pam_mysql_password_encryption_t *plugin = &pam_mysql_password_plugins[ctx->crypt_type];
       enc_size = plugin->encryption_size ? plugin->encryption_size :
@@ -124,7 +124,10 @@ pam_mysql_err_t pam_mysql_check_passwd(pam_mysql_ctx_t *ctx,
       }
     }
   } else {
-    vresult = null_inhibited;
+    if (ctx->verbose) {
+      pam_mysql_syslog(LOG_AUTHPRIV | LOG_DEBUG,"Null or empty database password. Using NULL INHIBITED value (%d).\n", null_inhibited);
+    }
+    vresult = null_inhibited || (!null_inhibited && passwdlen);
   }
 
   if (vresult == 0) {
@@ -284,7 +287,7 @@ PAM_EXTERN int pam_sm_authenticate(pam_handle_t * pamh, int flags,
     }
 
     err = pam_mysql_check_passwd(ctx, user, passwd,
-        !(flags & PAM_DISALLOW_NULL_AUTHTOK));
+        !!(flags & PAM_DISALLOW_NULL_AUTHTOK));
 
     if (err == PAM_MYSQL_ERR_SUCCESS) {
       pam_mysql_sql_log(ctx, "AUTHENTICATION SUCCESS (FIRST_PASS)", user, rhost);
@@ -375,7 +378,7 @@ askpass:
   }
 
   err = pam_mysql_check_passwd(ctx, user, passwd,
-      !(flags & PAM_DISALLOW_NULL_AUTHTOK));
+      !!(flags & PAM_DISALLOW_NULL_AUTHTOK));
 
   if (err == PAM_MYSQL_ERR_SUCCESS) {
     pam_mysql_sql_log(ctx, "AUTHENTICATION SUCCESS", user, rhost);
